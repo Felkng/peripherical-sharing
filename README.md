@@ -57,3 +57,81 @@ make brew-install
 
 # Ou diretamente pelo Homebrew
 brew install "$PWD/Formula/peripherical-sharing.rb"
+```
+
+Caso prefira registrar um Tap local:
+```bash
+brew tap-new local/peripherical-sharing
+cp Formula/peripherical-sharing.rb "$(brew --repository local/peripherical-sharing)/Formula/"
+brew install local/peripherical-sharing/peripherical-sharing
+```
+
+**Gerenciando o serviço em segundo plano:**
+```bash
+brew services start peripherical-sharing    # iniciar
+brew services restart peripherical-sharing  # reiniciar
+brew services stop peripherical-sharing     # parar
+```
+
+<details>
+<summary><b>Instalação Manual no macOS (via Makefile)</b></summary>
+
+```bash
+make macos-deps     # instala dependências (rust, node, pnpm)
+make macos-install  # compila, instala em /usr/local/bin e registra o LaunchAgent
+```
+</details>
+
+> **Permissão de Acessibilidade no macOS:** Para capturar atalhos globais e sintetizar eventos de teclado/mouse, acesse **Ajustes do Sistema → Privacidade e Segurança → Acessibilidade**, clique em `+`, adicione `/usr/local/bin/peripherical-sharingd` (ou `$(brew --prefix)/bin/peripherical-sharingd`) e ative a chave.
+
+---
+
+### Arch Linux
+
+Um único comando instala dependências ausentes, compila e instala o pacote, ativa os serviços no boot e libera as portas locais no `ufw` (se instalado):
+
+```bash
+make install
+```
+
+Para redes com faixa de IP diferente do padrão (`192.168.1.0/24`):
+```bash
+make install LAN_SUBNET=192.168.0.0/24
+```
+
+Para atualizar para a versão mais recente:
+```bash
+make update
+```
+
+---
+
+## Como Usar
+
+1. **Inicie o daemon** nas duas máquinas:
+   * macOS: `brew services start peripherical-sharing`
+   * Linux: `sudo systemctl start peripherical-sharingd`
+2. **Faça o pareamento inicial:**
+   * **Via GUI:** Na aba **Rede Local**, clique em **Parear** na máquina de origem e em **Aceitar e Salvar** na máquina de destino.
+   * **Via CLI** (útil em instalações *headless* ou via Homebrew):
+     ```bash
+     peripherical-sharing-ctl status             # lista hosts descobertos e o device_id
+     peripherical-sharing-ctl pair <device_id>   # envia pedido de pareamento
+     peripherical-sharing-ctl accept             # aceita no computador de destino
+     ```
+3. **Pronto!** A interface pode ser fechada — a conexão permanece ativa em segundo plano.
+4. **Alterne o controle** usando o atalho global (pressione novamente para retornar):
+   * Linux: **`Super + Ctrl + P`**
+   * macOS: **`Cmd + Ctrl + P`**
+
+---
+
+## Próximos Passos / Roadmap
+
+- [ ] Suporte a compartilhamento de área de transferência (*clipboard sync*) criptografado.
+- [ ] Métricas de latência (RTT) em tempo real via `peripherical-sharing-ctl status`.
+- [ ] Pacote AUR para instalação direta no Arch Linux (`yay -S peripherical-sharing`).
+
+---
+
+Desenvolvido por [Felipe Ferreira (Felkng)](https://github.com/Felkng).
