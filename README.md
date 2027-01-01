@@ -1,116 +1,59 @@
 # Peripherical Sharing
 
-Aplicação para compartilhar teclado e mouse entre computadores (**Linux** e **macOS**) na mesma rede Wi-Fi/LAN.
+![Linux](https://img.shields.io/badge/Linux-Arch%20%7C%20Ubuntu%20%7C%20Fedora-FCC624?style=flat-square&logo=linux&logoColor=black)
+![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-000000?style=flat-square&logo=apple&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-Daemon%20%26%20CLI-DEA584?style=flat-square&logo=rust&logoColor=black)
+![Security](https://img.shields.io/badge/Security-TLS%20%2B%20Fingerprint-0A7E8C?style=flat-square&logo=lock&logoColor=white)
+![Distribution](https://img.shields.io/badge/Homebrew-Formula%20Available-FBB040?style=flat-square&logo=homebrew&logoColor=black)
 
-Compatível com compartilhamento bidirecional:
-* **Linux ⇄ Linux** (Arch, Ubuntu, Fedora, etc.)
-* **macOS ⇄ macOS** (Apple Silicon M1/M2/M3/M4 e Intel)
-* **Linux ⇄ macOS** (compartilhe o teclado e mouse do seu Mac no Linux ou do seu PC Linux no Mac)
+Aplicação de baixa latência para compartilhamento bidirecional de teclado e mouse entre computadores (**Linux ⇄ macOS**) na mesma rede local (Wi-Fi/LAN), com descoberta automática, criptografia TLS e execução nativa em segundo plano.
 
-## Recursos
-
-* **Descoberta automática na LAN** (UDP `53318`) sem precisar digitar IP ou configurar Avahi/Bonjour manualmente.
-* **Pareamento seguro com TLS** (TCP `53319`) e verificação de código fingerprint de 8 caracteres.
-* **Execução contínua em segundo plano**:
-  * No **Linux**: via `systemd` (`peripherical-sharingd`)
-  * No **macOS**: via `launchd` ou `brew services` (`peripherical-sharing`)
-* **Alternância exclusiva por atalho** (`Super + Ctrl + P` no Linux / `Cmd + Ctrl + P` no macOS), funcionando nos dois sentidos sem troca acidental pelas bordas da tela.
-* **Failsafe automático:** se a rede cair ou o dispositivo remoto desconectar, teclado e mouse retornam imediatamente para o computador local.
-* **Notificações nativas:**
-  * No Linux: via `notify-send` / `swaync`
-  * No macOS: via AppleScript Notification Center nativo
+> **Por que este projeto existe?** Alternar entre um ambiente Linux e um Mac na mesma mesa normalmente exige hardware adicional (switches KVM) ou soluções com trocas acidentais de cursor pelas bordas da tela. O **Peripherical Sharing** resolve isso com controle exclusivo por atalho global, segurança ponta a ponta e *failsafe* automático de desconexão.
 
 ---
 
-## Instalação no macOS (via Homebrew)
-
-### Opção 1: Diretamente com a Fórmula Homebrew (Recomendado)
-
-Você pode instalar com o Homebrew diretamente a partir do repositório:
-
-```bash
-# Método 1 (Automático via make):
-make brew-install
-
-# Método 2 (Direto com Homebrew):
-brew install "$PWD/Formula/peripherical-sharing.rb"
-```
-
-Se preferir registrar o repositório como um Tap local do Homebrew:
-```bash
-brew tap-new local/peripherical-sharing
-cp Formula/peripherical-sharing.rb "$(brew --repository local/peripherical-sharing)/Formula/"
-brew install local/peripherical-sharing/peripherical-sharing
-```
-
-### Iniciar o serviço em segundo plano no macOS
-
-```bash
-brew services start peripherical-sharing
-```
-
-Para parar ou reiniciar:
-```bash
-brew services restart peripherical-sharing
-brew services stop peripherical-sharing
-```
-
-### Opção 2: Instalação Manual com Makefile
-
-```bash
-make macos-deps     # instala dependências (rust, node, pnpm)
-make macos-install  # compila, instala em /usr/local/bin e registra o LaunchAgent
-```
-
-### ⚠️ Permissão de Acessibilidade no macOS
-
-No macOS, para permitir que o daemon capture atalhos globais e intercepte/sintetize eventos de teclado e mouse, você precisa conceder permissão de Acessibilidade:
-
-1. Abra **Ajustes do Sistema** (System Settings) → **Privacidade e Segurança** (Privacy & Security) → **Acessibilidade** (Accessibility).
-2. Clique no `+` e adicione `/usr/local/bin/peripherical-sharingd` (ou o executável instalado pelo Homebrew em `$(brew --prefix)/bin/peripherical-sharingd`).
-3. Certifique-se de que a chave está **ativada** (azul).
-
----
-
-## Instalação no Arch Linux
-
-Um único comando instala as dependências ausentes, compila e instala o pacote, ativa os serviços em segundo plano no boot e libera as portas locais no `ufw` (caso instalado):
-
-```bash
-make install
-```
-
-Se a sua rede local usar outra faixa de IP (o padrão é `192.168.1.0/24`), basta informar:
-
-```bash
-make install LAN_SUBNET=192.168.0.0/24
-```
-
-### Atualizar para a versão mais recente no Arch
-
-```bash
-make update
-```
-
----
-
-## Como usar
-
-1. Inicie o daemon nos computadores que deseja conectar (`brew services start peripherical-sharing` no macOS ou `sudo systemctl start peripherical-sharingd` no Linux).
-2. Na aba **Rede Local**, clique em **Parear** no computador encontrado e clique em **Aceitar e Salvar** no outro. Sem a interface (por exemplo, no macOS instalado pelo Homebrew), use o CLI:
-   ```bash
-   peripherical-sharing-ctl status                 # lista os computadores descobertos e o device_id
-   peripherical-sharing-ctl pair <device_id>       # no computador que pede o pareamento
-   peripherical-sharing-ctl accept                 # no computador que recebe o pedido
-   ```
-3. Pronto! Você já pode fechar o aplicativo nos dois computadores. A conexão ficará salva e ativa em segundo plano.
-4. Pressione o atalho para alternar os periféricos para o computador conectado, e o mesmo atalho novamente para retornar ao computador inicial:
-   * No Linux: **`Super + Ctrl + P`**
-   * No macOS: **`Cmd + Ctrl + P`**
-  
-
+## Demo
 
 https://github.com/user-attachments/assets/2d45ea68-37a2-42cb-a323-3e205dd32f5b
 
+---
 
+## Principais Recursos
 
+* **Compatibilidade Bidirecional Real:** Suporta **Linux ⇄ Linux** (Arch, Ubuntu, Fedora, etc.), **macOS ⇄ macOS** (Apple Silicon M1–M4 e Intel) e **Linux ⇄ macOS**.
+* **Zero-Config Discovery:** Descoberta automática de dispositivos na LAN via **UDP (`53318`)**, eliminando a necessidade de digitar IPs ou configurar Avahi/Bonjour manualmente.
+* **Comunicação Segura:** Pareamento autenticado via **TLS (TCP `53319`)** com validação de código *fingerprint* de 8 caracteres.
+* **Alternância Intencional (Sem Bordas):** Troca de periféricos acionada exclusivamente por atalho global (`Super + Ctrl + P` no Linux / `Cmd + Ctrl + P` no macOS), evitando desvios acidentais de mouse.
+* **Failsafe Automático:** Em caso de queda de rede ou desconexão do host remoto, o controle de teclado e mouse retorna imediatamente para a máquina local.
+* **Integração Nativa com o Sistema:**
+  * **Daemons em background:** `systemd` no Linux (`peripherical-sharingd`) e `launchd` / `brew services` no macOS.
+  * **Notificações nativas:** `notify-send` / `swaync` no Linux e AppleScript Notification Center no macOS.
+
+---
+
+## Arquitetura & Decisões Técnicas
+
+O projeto é dividido em componentes desacoplados para garantir baixa latência e estabilidade mesmo após o fechamento da interface gráfica:
+
+| Componente | Responsabilidade | Detalhes |
+| :--- | :--- | :--- |
+| **Daemon (`peripherical-sharingd`)** | Captura/injeção de eventos, rede e TLS | Roda como serviço de sistema (`systemd` / `launchd`), mantendo a conexão ativa em background. |
+| **CLI (`peripherical-sharing-ctl`)** | Controle e pareamento *headless* | Permite listar hosts descobertos, iniciar pareamento e aceitar conexões sem abrir a GUI. |
+| **Descoberta LAN** | Broadcast/Multicast local | Porta **UDP `53318`** para anúncio e detecção de pares na sub-rede. |
+| **Transporte Seguro** | Streaming de eventos de input | Porta **TCP `53319`** protegida com TLS e verificação de *fingerprint*. |
+| **Empacotamento** | Distribuição simplificada | Fórmula **Homebrew** pronta para macOS e **Makefile** automatizado (incluindo regras de `ufw`) para Arch Linux. |
+
+---
+
+## Instalação
+
+### macOS (via Homebrew — Recomendado)
+
+Você pode instalar diretamente a partir da fórmula incluída no repositório:
+
+```bash
+# Método automático via Makefile
+make brew-install
+
+# Ou diretamente pelo Homebrew
+brew install "$PWD/Formula/peripherical-sharing.rb"
